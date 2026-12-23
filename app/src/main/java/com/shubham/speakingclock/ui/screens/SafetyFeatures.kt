@@ -162,13 +162,7 @@ fun AntiTheftSection(vm: AppViewModel) {
                 AppLock.allowExternalTrip()
                 runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}"))) }
             }
-        if (remember(perm) { !Settings.canDrawOverlays(ctx) })
-            WarningCard("If the screen is already on and unlocked, Android shows only a notification to tap (the alarm still rings). " +
-                "Allow \"Display over other apps\" to open the PIN screen directly.", "Allow") {
-                AppLock.allowExternalTrip()
-                runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))) }
-            }
-        Hint("Rings at full volume, even on silent, until the S-Prime PIN is entered. A power cut looks the same as unplugging the charger. " +
+        Hint("Rings at full volume, even on silent, until the S-Prime PIN is entered. If the phone is on and unlocked, tap the notification to open the PIN screen. A power cut looks the same as unplugging the charger. " +
             "The movement alarm keeps the processor awake, so it uses more battery while it is on. Switching the phone off silences it; " +
             "it carries on after the phone is started and unlocked again.")
     }

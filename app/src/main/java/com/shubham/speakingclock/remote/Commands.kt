@@ -64,8 +64,6 @@ enum class Cmd(val id: String, val title: String, val words: String, val arg: Ar
     ALARM("alarm", "Set an alarm (rings at that time)", "alarm, wake me", Arg.TEXT, example = "alarm 6:30 am  (or: alarm off)"),
     REMIND("remind", "Add a spoken task", "remind", Arg.TEXT, example = "remind Call mom at 6:30 pm"),
     LOCK("lock", "Lock the phone", "lock, lock phone", need = Need.ADMIN),
-    APP_LOCK("app_lock", "Lock an app", "lock, lock app", Arg.TEXT, example = "lock youtube"),
-    APP_UNLOCK("app_unlock", "Unlock an app", "unlock, unlock app", Arg.TEXT, example = "unlock youtube"),
     APP_LIST("app_list", "Reply with installed app names", "applist, app list, list apps"),
     BRIGHTNESS("brightness", "Screen brightness (0–100)", "brightness", Arg.NUMBER, Need.WRITE_SETTINGS, "brightness 40"),
     ROTATE_ON("rotate_on", "Auto-rotate on", "rotate on, rotation on", need = Need.WRITE_SETTINGS),

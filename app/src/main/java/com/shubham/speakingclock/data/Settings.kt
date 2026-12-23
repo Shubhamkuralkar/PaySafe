@@ -13,11 +13,6 @@ data class AppSettings(
     val userSurname: String = "",
     val dobMillis: Long = 0L,                  // 0 = not set
 
-    // Per-app lock (accessibility)
-    val appLockEnabled: Boolean = false,
-    val lockedPackages: String = "",          // comma-separated package names
-    val appLockGraceSec: Int = 0,             // 0 = re-lock as soon as you leave the app
-
     // Birthday greeting
     val birthdayEnabled: Boolean = true,
     val birthdayVoice: Boolean = true,
@@ -73,7 +68,6 @@ data class AppSettings(
     val lockAfterSec: Int = 0,
     val idleLockMin: Int = 5,
     val pinMaxAttempts: Int = 5,               // wrong PINs before a temporary lockout; 0 = no limit (never locks out)
-    val selfProtect: Boolean = false,          // PIN gate on S-Prime's own pages in system Settings / the uninstaller
 
     // Wi-Fi reminder
     val wifiEnabled: Boolean = false,
@@ -190,14 +184,6 @@ data class AppSettings(
     val safeOnLeave: Boolean = true,
     val safeOnArrive: Boolean = true,
     val safeTellIfOff: Boolean = true,         // one SMS when location is off / not permitted, so silence is never mistaken for "safe"
-
-    // Quick taps on the screen -> full brightness
-    val tapBright: Boolean = false,
-    val tapBrightCount: Int = 5,
-    val tapBrightSec: Int = 2,
-    val tapBrightLevel: Int = 100,
-    val tapBrightLockScreen: Boolean = true,
-    val tapBrightToggle: Boolean = false,      // the same taps again bring the old brightness back
 ) {
     /** All trusted numbers (primary first), trimmed, de-duplicated by last 10 digits. No limit; alerts broadcast to all. */
     fun trustedNumbers(): List<String> = parseNumbers(guardAlertNumber + "," + guardExtraNumbers)
@@ -234,7 +220,6 @@ data class AppSettings(
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("userName", userName); put("userSurname", userSurname); put("dobMillis", dobMillis)
-        put("appLockEnabled", appLockEnabled); put("lockedPackages", lockedPackages); put("appLockGraceSec", appLockGraceSec)
         put("birthdayEnabled", birthdayEnabled); put("birthdayVoice", birthdayVoice)
         put("birthdayTimeMin", birthdayTimeMin); put("birthdayMessage", birthdayMessage)
         put("clockEnabled", clockEnabled); put("clockIntervalMin", clockIntervalMin)
@@ -257,7 +242,6 @@ data class AppSettings(
         put("monthlyTimeMin", monthlyTimeMin); put("dailyHeader", dailyHeader)
         put("monthlyHeader", monthlyHeader); put("reportNote", reportNote)
         put("lockAfterSec", lockAfterSec); put("idleLockMin", idleLockMin); put("pinMaxAttempts", pinMaxAttempts)
-        put("selfProtect", selfProtect)
         put("wifiEnabled", wifiEnabled); put("wifiOnConnect", wifiOnConnect)
         put("wifiOnDisconnect", wifiOnDisconnect); put("wifiSayName", wifiSayName)
         put("wifiVoice", wifiVoice); put("wifiStartMin", wifiStartMin); put("wifiEndMin", wifiEndMin)
@@ -290,8 +274,6 @@ data class AppSettings(
         put("sosEnabled", sosEnabled); put("sosMessage", sosMessage); put("sosCall", sosCall); put("sosCountdownSec", sosCountdownSec)
         put("safeEnabled", safeEnabled); put("safePlacesJson", safePlacesJson); put("safeCheckMin", safeCheckMin)
         put("safeOnLeave", safeOnLeave); put("safeOnArrive", safeOnArrive); put("safeTellIfOff", safeTellIfOff)
-        put("tapBright", tapBright); put("tapBrightCount", tapBrightCount); put("tapBrightSec", tapBrightSec)
-        put("tapBrightLevel", tapBrightLevel); put("tapBrightLockScreen", tapBrightLockScreen); put("tapBrightToggle", tapBrightToggle)
     }
 
     companion object {
@@ -321,9 +303,6 @@ data class AppSettings(
                 userName = j.optString("userName", d.userName),
                 userSurname = j.optString("userSurname", d.userSurname),
                 dobMillis = j.optLong("dobMillis", d.dobMillis),
-                appLockEnabled = j.optBoolean("appLockEnabled", d.appLockEnabled),
-                lockedPackages = j.optString("lockedPackages", d.lockedPackages),
-                appLockGraceSec = j.optInt("appLockGraceSec", d.appLockGraceSec).coerceIn(0, 3600),
                 birthdayEnabled = j.optBoolean("birthdayEnabled", d.birthdayEnabled),
                 birthdayVoice = j.optBoolean("birthdayVoice", d.birthdayVoice),
                 birthdayTimeMin = j.optInt("birthdayTimeMin", d.birthdayTimeMin).coerceIn(0, 24 * 60 - 1),
@@ -368,7 +347,6 @@ data class AppSettings(
                 lockAfterSec = j.optInt("lockAfterSec", d.lockAfterSec).coerceAtLeast(0),
                 idleLockMin = j.optInt("idleLockMin", d.idleLockMin).coerceAtLeast(0),
                 pinMaxAttempts = j.optInt("pinMaxAttempts", d.pinMaxAttempts).let { if (it <= 0) 0 else it.coerceIn(3, 50) },
-                selfProtect = j.optBoolean("selfProtect", d.selfProtect),
                 wifiEnabled = j.optBoolean("wifiEnabled", d.wifiEnabled),
                 wifiOnConnect = j.optBoolean("wifiOnConnect", d.wifiOnConnect),
                 wifiOnDisconnect = j.optBoolean("wifiOnDisconnect", d.wifiOnDisconnect),
@@ -448,12 +426,6 @@ data class AppSettings(
                 safeOnLeave = j.optBoolean("safeOnLeave", d.safeOnLeave),
                 safeOnArrive = j.optBoolean("safeOnArrive", d.safeOnArrive),
                 safeTellIfOff = j.optBoolean("safeTellIfOff", d.safeTellIfOff),
-                tapBright = j.optBoolean("tapBright", d.tapBright),
-                tapBrightCount = j.optInt("tapBrightCount", d.tapBrightCount).coerceIn(3, 10),
-                tapBrightSec = j.optInt("tapBrightSec", d.tapBrightSec).coerceIn(1, 5),
-                tapBrightLevel = j.optInt("tapBrightLevel", d.tapBrightLevel).coerceIn(10, 100),
-                tapBrightLockScreen = j.optBoolean("tapBrightLockScreen", d.tapBrightLockScreen),
-                tapBrightToggle = j.optBoolean("tapBrightToggle", d.tapBrightToggle),
             )
         }
     }
@@ -569,8 +541,6 @@ class RuntimeState(context: Context) {
         const val SAFE_NEXT_AT = "safe_next_at"
         const val SAFE_STATUS = "safe_status"
         const val SAFE_OFF_COUNT = "safe_off_count"       // checks in a row that were impossible (location off / not permitted)
-        const val BRIGHT_OLD_MODE = "bright_old_mode"
-        const val BRIGHT_OLD_VALUE = "bright_old_value"
         const val VIDEO_ALERT_NAME = "video_alert_name"       // name of the video alert now showing, "" = none
 
         const val BIRTHDAY_LAST_YEAR = "birthday_last_year"   // year the birthday was last greeted

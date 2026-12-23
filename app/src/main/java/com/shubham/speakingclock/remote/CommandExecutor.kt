@@ -108,8 +108,6 @@ object CommandExecutor {
                 Cmd.ALARM -> alarm(arg, c)
                 Cmd.REMIND -> remind(c, arg)
                 Cmd.LOCK -> { c.getSystemService(DevicePolicyManager::class.java).lockNow(); "Phone locked." }
-                Cmd.APP_LOCK -> appLock(c, arg, true)
-                Cmd.APP_UNLOCK -> appLock(c, arg, false)
                 Cmd.APP_LIST -> appList(c)
                 Cmd.BRIGHTNESS -> brightness(c, arg.toInt())
                 Cmd.ROTATE_ON -> rotate(c, true)
@@ -411,17 +409,6 @@ object CommandExecutor {
         return if (now == on) "Location (GPS) is ${if (on) "ON" else "OFF"}." else "GPS: Android did not apply the change."
     }
 
-    private fun appLock(c: Context, name: String, lock: Boolean): String {
-        val pkg = com.shubham.speakingclock.applock.AppGuard.resolvePackage(c, name)
-            ?: return "No installed app matches \"$name\"."
-        val label = com.shubham.speakingclock.applock.AppGuard.labelFor(c, pkg)
-        com.shubham.speakingclock.applock.AppGuard.setLocked(c, pkg, lock)
-        if (!lock) return "$label is now unlocked."
-        val needsSetup = !com.shubham.speakingclock.applock.AppGuard.isAccessibilityEnabled(c)
-        return "$label is now locked behind the S-Prime PIN." +
-            if (needsSetup) " Turn on \"S-Prime App Lock\" in the phone's Accessibility settings to enforce it." else ""
-    }
-
     /** Places a normal, visible outgoing call. "call me" (or empty) dials the trusted number. */
     private fun call(c: Context, arg: String): String {
         val target = arg.trim()
@@ -524,17 +511,20 @@ object CommandExecutor {
     }
 
     private fun appList(c: Context): String {
-        val names = com.shubham.speakingclock.applock.AppGuard.installedApps(c).map { it.second }.distinct()
+        val pm = c.packageManager
+        val names = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.applicationInfo }.filter { it.packageName != c.packageName }.distinctBy { it.packageName }
+            .map { pm.getApplicationLabel(it).toString() }.sortedBy { it.lowercase() }.distinct()
         if (names.isEmpty()) return "No launchable apps found."
-        // Keep the reply within a few SMS segments; the full list is always on the App Lock screen.
-        val sb = StringBuilder("Apps (${names.size}) — reply e.g. \"lock <name> <key>\": ")
+        // Keep the reply within a few SMS segments.
+        val sb = StringBuilder("Apps (${names.size}): ")
         var shown = 0
         for (n in names) {
             if (sb.length + n.length + 2 > 1400) break
             if (shown > 0) sb.append(", ")
             sb.append(n); shown++
         }
-        if (shown < names.size) sb.append(" … (+${names.size - shown} more; see S-Prime › App Lock)")
+        if (shown < names.size) sb.append(" … (+${names.size - shown} more)")
         return sb.toString()
     }
 

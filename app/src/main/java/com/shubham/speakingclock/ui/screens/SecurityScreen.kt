@@ -122,7 +122,7 @@ fun SecurityScreen(vm: AppViewModel) {
             }
             Hint(if (s.pinMaxAttempts == 0)
                 "No limit: wrong PINs are never locked out, so entry can be retried any number of times (e.g. a child dismissing a " +
-                    "video alert). This also removes brute-force protection for the app lock and vault — use only if that is acceptable."
+                    "video alert). This also removes brute-force protection for the app and vault — use only if that is acceptable."
                 else "After ${s.pinMaxAttempts} wrong attempts the app pauses entry with increasing delays (30 s, then longer).")
         }
         Section("Auto-lock") {
@@ -155,18 +155,6 @@ fun SecurityScreen(vm: AppViewModel) {
                 "uninstall S-Prime: someone must first turn it off in Settings › Security › Device admin apps, which needs your " +
                 "phone unlocked. Android does not let any app ask for its own password at that step, so keep a strong phone " +
                 "screen lock, and also turn on Android's Theft protection and Find My Device. A factory reset still removes everything.")
-
-            val accessOn = com.shubham.speakingclock.applock.AppGuard.isAccessibilityEnabled(ctx)
-            SwitchRow("Require PIN for S-Prime's own settings page", s.selfProtect,
-                "Asks for the S-Prime PIN when someone opens S-Prime's App info, the uninstall dialog, or the Device-admin page") { v ->
-                vm.update(Section.NONE) { it.copy(selfProtect = v) }
-            }
-            if (s.selfProtect && !accessOn) WarningCard(
-                "Needs the Accessibility permission (the same one as App Lock). Turn on \"S-Prime App Lock\" in Accessibility.",
-                "Open") { AppLock.allowExternalTrip(); runCatching { ctx.startActivity(com.shubham.speakingclock.applock.AppGuard.accessibilitySettingsIntent()) } }
-            Hint("With this on, even someone who knows your phone's lock-screen PIN must enter the S-Prime PIN before they can " +
-                "force-stop or uninstall S-Prime, or turn off uninstall protection. Settings screens differ by phone, so detection " +
-                "is best-effort; it is bypassed in Safe Mode and by a factory reset.")
         }
 
         Section("Live tracking by SMS") {

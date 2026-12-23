@@ -5,7 +5,6 @@ import android.speech.tts.TextToSpeech
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.shubham.speakingclock.Graph
-import com.shubham.speakingclock.applock.AppGuard
 import com.shubham.speakingclock.cleanup.Cleaner
 import com.shubham.speakingclock.clock.BirthdayScheduler
 import com.shubham.speakingclock.clock.ClockScheduler
@@ -278,14 +277,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun previewAnnouncement(text: String, voice: Boolean) {
         if (voice) previewVoice(text) else toast("Notification: $text")
     }
-
-    // --- Per-app lock ---
-
-    fun installedAppsForLock(): List<Pair<String, String>> = AppGuard.installedApps(ctx)
-    fun isLockedApp(pkg: String): Boolean = settings.value.lockedPackages.split(',').map { it.trim() }.contains(pkg)
-    fun setAppLocked(pkg: String, locked: Boolean) = AppGuard.setLocked(ctx, pkg, locked)
-    fun appLockAccessibilityOn(): Boolean = AppGuard.isAccessibilityEnabled(ctx)
-    fun appLabel(pkg: String): String = AppGuard.labelFor(ctx, pkg)
 
     // --- Local Wi-Fi sharing ---
 

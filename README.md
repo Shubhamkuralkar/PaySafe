@@ -1,4 +1,10 @@
-# S-Prime – Personal Speaking Clock & Safety Assistant (Android)
+# S-Prime (pay-safe edition) – Personal Speaking Clock & Safety Assistant (Android)
+
+**What is different here:** this edition has no Accessibility service and no "Display over other apps" permission, because
+payment and banking apps such as PhonePe may refuse to work while an app has them. Removed: App Lock (and the SMS commands
+`lock <app>` / `unlock <app>`), the PIN gate on S-Prime's own system settings page, and tap for full brightness.
+The anti-theft, lost-mode, fake-call and video-alert screens open through full-screen notifications only.
+The package name is the same as the full edition, so this one replaces it and keeps its data; both cannot be installed together.
 
 A lightweight, offline-first personal Android app: a speaking clock, spoken task reminders, a notepad,
 Wi-Fi and battery announcements, a mobile-usage break reminder, an hourly location history with optional
@@ -184,7 +190,7 @@ photo is taken:
 | ringer silent, dnd on / off | Do Not Disturb access |
 | lock | Device admin (lock-screen policy only) |
 | call <number> / call me (places a normal, visible outgoing call via TelecomManager) | Call phone permission |
-| lock <app> / unlock <app> (per-app lock) · applist (reply with installed app names) | Accessibility (for lock) |
+| applist (reply with installed app names) | SMS permissions only |
 | brightness <0-100>, rotate on / off | "Modify system settings" |
 | gps on / off | One-time `adb shell pm grant com.shubham.speakingclock android.permission.WRITE_SECURE_SETTINGS` |
 
@@ -203,21 +209,6 @@ policy. While it is active, Android refuses to uninstall S-Prime (`DELETE_FAILED
 **Permissions added for these features:** `RECEIVE_SMS`, `VIBRATE`, `ACCESS_NOTIFICATION_POLICY`, `WRITE_SETTINGS`
 (special access), `WRITE_SECURE_SETTINGS` (only via adb), and device admin (`BIND_DEVICE_ADMIN` receiver,
 `force-lock` only). `RECEIVE_SMS` is fine for this sideloaded APK; Google Play only allows it for default SMS apps.
-
-**App Lock (per-app, accessibility)** – Lock chosen apps behind the S-Prime PIN. An **Accessibility service**
-(`applock/AppLockService.kt`) reads only the foreground package name (no window content) and, when a locked app opens,
-`LockGateActivity` covers it with the PIN pad; the correct PIN lets it through until you leave the app, then it re-locks
-(immediately or after a grace period). Lock/unlock from the App Lock screen (a searchable app list) or by SMS
-`lock youtube <key>` / `unlock youtube <key>`. Needs the **Accessibility** permission (and, recommended, "display over
-other apps"); screen-off clears all unlocks. **Honest limits:** it works only while the Accessibility permission is on —
-someone who can reach Settings can turn it off — and it does not make apps unremovable. For a child's phone, Google
-Family Link is the stronger, OS-level control; App Lock is the best an installed app can do. Google Play bans accessibility
-used this way, so this stays a sideloaded feature.
-
-**Tap for full brightness** (Settings) – Tap the screen 5 times within 2 seconds, in any app or on the lit lock screen, and the
-brightness goes to 100 %. Number of taps, time, brightness level, lock screen and "tap again to go back" are configurable; off by
-default. Uses the same Accessibility service (a 1-pixel window that is told *that* the screen was touched, not where) and "Modify
-system settings". Turns automatic brightness off. Fast taps in a game or a quickly typed lock-screen PIN can also trigger it.
 
 **Profile & birthday** – On first run (after the PIN) S-Prime asks for your **first name, surname and date of birth**
 (all editable later in Settings › Profile; DOB optional). The name — not a hard-coded "Shubham" — fills every `{name}`
@@ -301,7 +292,6 @@ never includes the PIN, location history or security photos. 1.0 backups still r
 | Torch still on 15 s after the SMS (foreground service started under Android's SMS allowance) | Pass |
 | Wrong key silent; 5 wrong keys → number blocked, later correct key ignored, notification | Pass |
 | Uninstall while protected → `DELETE_FAILED_DEVICE_POLICY_MANAGER`; turn off → alert SMS sent; turn on via system screen | Pass |
-| App Lock: enable + lock Clock; opening Clock shows "Unlock Clock" PIN gate; wrong PIN blocks, correct PIN opens it, leaving + reopening re-locks | Pass (accessibility service enabled) |
 | First-run profile form (name/surname/DOB); name "Priya" flows to dashboard, drawer and `{name}` in battery/other alerts | Pass |
 | Birthday "Test greeting" → GoogleTTS synthesised the greeting with the profile name | Pass (date-match gate is logic; same exact-alarm path as tasks, already proven to fire with the app closed) |
 | Upgrade with the DB migrating 1→5 (auto-migrations only add tables) over existing PIN/location/recipient data | Pass |
@@ -309,7 +299,7 @@ never includes the PIN, location history or security photos. 1.0 backups still r
 | Media lock: import file (streamed AES-GCM), list, export, remove | Pass (build + flow) |
 | Largest files: pick folder, list by size, delete selected | Pass (build + flow) |
 | Wi-Fi share: add file, Start → `http://ip:port`; browser downloads file (exact bytes + headers); 13 MB binary upload round-trip MD5-identical; access code gate blocks no/wrong code, allows correct; Stop closes the port | Pass (via adb port-forward) |
-| SMS `applist <key>` replies with the installed app names; `lock youtube <key>` locks YouTube by name | Pass |
+| SMS `applist <key>` replies with the installed app names | Pass |
 | SMS `call <number> <key>` places a real, visible outgoing call (in-call screen shown, telecom off-hook) | Pass |
 | Daily report: in "Send directly" mode, sent automatically at the set time (clock advanced to 9 PM → SMS sent, rescheduled next day); compose mode now warns it only notifies | Pass |
 | `assembleDebug`, `assembleRelease` (lint vital + R8) | Pass, no Kotlin warnings |

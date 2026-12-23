@@ -72,7 +72,6 @@ import com.shubham.speakingclock.Graph
 import com.shubham.speakingclock.R
 import com.shubham.speakingclock.data.FailedAttempt
 import com.shubham.speakingclock.security.PinManager
-import com.shubham.speakingclock.ui.screens.AppLockScreen
 import com.shubham.speakingclock.ui.screens.AttemptRow
 import com.shubham.speakingclock.ui.screens.BatteryScreen
 import com.shubham.speakingclock.ui.screens.CleanupScreen
@@ -110,7 +109,6 @@ enum class Screen(val key: String, val title: String, val icon: ImageVector, val
     SHARE("share", "Wi-Fi Share", Icons.Filled.Share),
     COMMANDS("commands", "SMS Commands", Icons.Filled.Phone),
     SAFETY("safety", "Safety & Anti-theft", Icons.Filled.Warning),
-    APP_LOCK("applock", "App Lock", Icons.Filled.Lock),
     SECURITY("security", "Security", Icons.Filled.Lock),
     SETTINGS("settings", "Settings", Icons.Filled.Settings),
     PERMISSIONS("permissions", "Permissions", Icons.Filled.Info);
@@ -263,7 +261,6 @@ private fun MainScaffold(vm: AppViewModel, initial: Screen) {
                     Screen.CLEANUP -> CleanupScreen(vm, go)
                     Screen.VAULT -> VaultScreen(vm)
                     Screen.SHARE -> ShareScreen(vm)
-                    Screen.APP_LOCK -> AppLockScreen(vm)
                     Screen.COMMANDS -> CommandsScreen(vm)
                     Screen.SAFETY -> SafetyScreen(vm, go)
                     Screen.SECURITY -> SecurityScreen(vm)

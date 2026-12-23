@@ -106,8 +106,6 @@ fun SettingsScreen(vm: AppViewModel, go: (Screen) -> Unit) {
             OutlinedButton(onClick = { vm.testBirthday() }) { Text("Test greeting") }
         }
 
-        TapBrightnessSection(vm)
-
         Section("Speaking clock") {
             ClickRow("Interval", if (s.fullHoursOnly) "Full hours" else TimeUtil.durationLabel(s.clockIntervalMin.toLong())) { go(Screen.CLOCK) }
             ClickRow("Active hours", "${TimeUtil.minutesLabel(s.clockStartMin)} – ${TimeUtil.minutesLabel(s.clockEndMin)}") { go(Screen.CLOCK) }
@@ -157,10 +155,6 @@ fun SettingsScreen(vm: AppViewModel, go: (Screen) -> Unit) {
             ClickRow("SMS remote commands", if (s.cmdEnabled) "On" else "Off") { go(Screen.COMMANDS) }
             ClickRow("Safety & anti-theft", if (s.simAlertEnabled) "SIM alert on" else "Open") { go(Screen.SAFETY) }
             ClickRow("Uninstall protection", "Open") { go(Screen.SECURITY) }
-        }
-
-        Section("App Lock") {
-            ClickRow("Lock apps behind the PIN", if (s.appLockEnabled) "On · ${s.lockedPackages.split(',').count { it.isNotBlank() }} app(s)" else "Off") { go(Screen.APP_LOCK) }
         }
 
         Section("Security Capture") {
